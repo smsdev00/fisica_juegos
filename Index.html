@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laboratorio de Física - TP1 y TP2</title>
+
+    <!-- ============================================== -->
+    <!-- TAILWIND CSS - Framework de estilos vía CDN    -->
+    <!-- ============================================== -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- ============================================== -->
+    <!-- REACT y BABEL - Vía CDN para usar JSX          -->
+    <!-- ============================================== -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- ============================================== -->
+    <!-- ESTILOS PERSONALIZADOS                         -->
+    <!-- ============================================== -->
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* Animación de aparición suave */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animar-entrada {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        /* Animación de pulsación para feedback */
+        @keyframes pulso {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animar-pulso {
+            animation: pulso 0.4s ease-in-out;
+        }
+
+        /* Animación de "shake" para respuestas incorrectas */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+        .animar-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Fondo con gradiente vibrante */
+        .fondo-degradado {
+            background: linear-gradient(135deg, #6b21a8 0%, #c026d3 50%, #10b981 100%);
+        }
+
+        /* Decoración con emojis científicos */
+        .emoji-decoracion {
+            font-size: 1.2em;
+            margin: 0 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- Contenedor donde React renderiza la app -->
+    <div id="root"></div>
+
+    <!-- ============================================== -->
+    <!-- CÓDIGO REACT - Lógica completa de la app      -->
+    <!-- ============================================== -->
+    <script type="text/babel">
+
+        // ==========================================================
+        // ⚙️ CONFIGURACIÓN GENERAL - PERSONALIZÁ ACÁ
+        // ==========================================================
+
+        // 📝 TEXTOS DEL ENCABEZADO
+        const TEXTOS_HEADER = {
+            titulo: "🔬 Laboratorio de Física",
+            subtitulo: "Repaso interactivo de los TP N°1 y N°2",
+            descripcion: "¡Bienvenidos, futuros científicos! Esta plataforma está diseñada para repasar todo lo trabajado en los TP sobre 'La Ciencia: una mirada curiosa sobre el mundo' y 'La Física y el Método Científico'. Tres juegos te esperan: un quiz, un clasificador de fenómenos y un ordenador del método científico. ¡A poner el cerebro en marcha!"
+        };
+
+        // 🎮 INFORMACIÓN DE LOS JUEGOS DISPONIBLES (menú principal)
+        const JUEGOS_DISPONIBLES = [
+            {
+                id: 'quiz',
+                icono: '🧠',
+                titulo: 'Quiz Científico',
+                descripcion: '8 preguntas sobre los conceptos clave de los TP',
+                color: 'from-purple-600 to-fuchsia-600'
+            },
+            {
+                id: 'clasificador',
+                icono: '⚗️',
+                titulo: 'Físico o Químico',
+                descripcion: 'Clasificá fenómenos según su tipo',
+                color: 'from-emerald-500 to-teal-500'
+            },
+            {
+                id: 'metodo',
+                icono: '🔍',
+                titulo: 'Método Científico',
+                descripcion: 'Ordená los pasos del método científico',
+                color: 'from-fuchsia-500 to-pink-500'
+            }
+        ];
+
+        // ❓ PREGUNTAS DEL QUIZ (basadas en los TPs)
+        // Para modificar: cambiá el texto, opciones, índice de la correcta (empieza en 0) y la explicación
+        const PREGUNTAS_QUIZ = [
+            {
+                pregunta: "Según el TP1, ¿con qué nombre se conocía a la ciencia en el pasado?",
+                opciones: [
+                    "Ciencia Natural",
+                    "Filosofía Natural",
+                    "Conocimiento Universal",
+                    "Sabiduría Antigua"
+                ],
+                correcta: 1,
+                explicacion: "¡Correcto! 📚 Antiguamente se llamaba 'Filosofía Natural' porque era el estudio de las preguntas sobre la naturaleza que aún no tenían respuesta."
+            },
+            {
+                pregunta: "¿Qué cambio fundamental ocurrió en el siglo XVI según el TP1?",
+                opciones: [
+                    "Se inventó el telescopio",
+                    "Se descubrió el átomo",
+                    "Se descubrió que la naturaleza podía describirse con matemáticas",
+                    "Se publicó el primer libro de ciencia"
+                ],
+                correcta: 2,
+                explicacion: "¡Muy bien! 🔢 El siglo XVI marcó un hito clave: se descubrió que la naturaleza podía describirse con matemáticas, lo que permitió verificar y refutar hipótesis con experimentos."
+            },
+            {
+                pregunta: "Según el TP2, ¿cuál es el origen de la palabra 'Física'?",
+                opciones: [
+                    "Del latín 'physica' que significa cuerpo",
+                    "Del griego 'physis' que significa naturaleza",
+                    "Del árabe 'phisis' que significa movimiento",
+                    "Del inglés 'physic' que significa fuerza"
+                ],
+                correcta: 1,
+                explicacion: "¡Excelente! 🏛️ La palabra Física viene del griego 'physis', que significa 'naturaleza'. Tiene sentido, ¿no? La física estudia los fenómenos naturales."
+            },
+            {
+                pregunta: "¿Cuál de estas NO es una rama de la Física Clásica según el TP2?",
+                opciones: [
+                    "Mecánica",
+                    "Termodinámica",
+                    "Mecánica Cuántica",
+                    "Acústica"
+                ],
+                correcta: 2,
+                explicacion: "¡Perfecto! ⚛️ La Mecánica Cuántica pertenece a la Física Moderna (siglo XX), no a la Clásica. Las ramas clásicas son: Mecánica, Óptica, Acústica, Electromagnetismo y Termodinámica."
+            },
+            {
+                pregunta: "¿Cuál es la diferencia entre conocimiento empírico y científico según el TP2?",
+                opciones: [
+                    "El empírico es más complejo que el científico",
+                    "El empírico se basa en la experiencia directa; el científico explica el cómo y por qué",
+                    "Son exactamente lo mismo",
+                    "El científico es más antiguo que el empírico"
+                ],
+                correcta: 1,
+                explicacion: "¡Muy bien! 💡 El conocimiento empírico se basa en la experiencia directa (observaciones superficiales), mientras que el científico busca comprender cómo y por qué ocurren los hechos, formulando leyes y principios."
+            },
+            {
+                pregunta: "¿Cuál es el PRIMER paso del método científico según el TP2?",
+                opciones: [
+                    "Formular una hipótesis",
+                    "Hacer un experimento",
+                    "Observación de hechos o fenómenos",
+                    "Sacar conclusiones"
+                ],
+                correcta: 2,
+                explicacion: "¡Correcto! 👁️ Todo comienza con la observación de hechos o fenómenos. A partir de ahí surgen las preguntas que guiarán toda la investigación."
+            },
+            {
+                pregunta: "Según el TP1, ¿qué caracteriza a un fenómeno FÍSICO?",
+                opciones: [
+                    "Genera cambios permanentes en la materia",
+                    "Es siempre irreversible",
+                    "No altera la estructura interna de la materia",
+                    "Solo ocurre en laboratorios"
+                ],
+                correcta: 2,
+                explicacion: "¡Excelente! 🧊 Los fenómenos físicos son aquellos que NO alteran la estructura interna de la materia (como derretir hielo). Los químicos sí la modifican (como cocinar un huevo)."
+            },
+            {
+                pregunta: "Si una hipótesis no coincide con los resultados del experimento, ¿qué se debe hacer según el TP2?",
+                opciones: [
+                    "Descartar el experimento porque está mal",
+                    "Reformular la hipótesis y volver a experimentar",
+                    "Mantener la hipótesis original ignorando los resultados",
+                    "Abandonar la investigación"
+                ],
+                correcta: 1,
+                explicacion: "¡Perfecto! 🔄 La ciencia es así: si los resultados no coinciden con la hipótesis, hay que reformularla y volver a experimentar. Por eso la ciencia avanza constantemente."
+            }
+        ];
+
+        // ⚗️ FENÓMENOS PARA CLASIFICAR (Físicos vs Químicos)
+        // Para agregar más, copiá un objeto. tipo: 'fisico' o 'quimico'
+        const FENOMENOS_CLASIFICAR = [
+            { texto: "Derretimiento de un cubo de hielo", tipo: "fisico", emoji: "🧊" },
+            { texto: "Cocción de un huevo", tipo: "quimico", emoji: "🍳" },
+            { texto: "Caída de una pelota", tipo: "fisico", emoji: "⚽" },
+            { texto: "Oxidación de un clavo", tipo: "quimico", emoji: "🔩" },
+            { texto: "Calentamiento del agua hasta ebullición", tipo: "fisico", emoji: "💧" },
+            { texto: "Podredumbre de una manzana", tipo: "quimico", emoji: "🍎" },
+            { texto: "Movimiento de una bicicleta", tipo: "fisico", emoji: "🚴" },
+            { texto: "Quemar un papel", tipo: "quimico", emoji: "🔥" }
+        ];
+
+        // 🔍 PASOS DEL MÉTODO CIENTÍFICO (en orden correcto)
+        // Para modificar: editá el texto. El ORDEN del array es el orden correcto.
+        const PASOS_METODO_CIENTIFICO = [
+            { numero: 1, texto: "Observación", descripcion: "Se identifican hechos o fenómenos que llaman la atención", emoji: "👁️" },
+            { numero: 2, texto: "Planteo del problema", descripcion: "Se formulan preguntas que guiarán la investigación", emoji: "❓" },
+            { numero: 3, texto: "Recopilación de información", descripcion: "Se buscan datos, estudios y publicaciones previas", emoji: "📚" },
+            { numero: 4, texto: "Formulación de hipótesis", descripcion: "Se propone una respuesta provisional al problema", emoji: "💡" },
+            { numero: 5, texto: "Experimentación", descripcion: "Se pone a prueba la hipótesis mediante experimentos", emoji: "🧪" },
+            { numero: 6, texto: "Análisis y conclusión", descripcion: "Se interpretan los resultados y se elaboran conclusiones", emoji: "📊" }
+        ];
+
+        // ==========================================================
+        // 🧩 COMPONENTES DE LA APLICACIÓN
+        // ==========================================================
+
+        // -----------------------------------------------------
+        // COMPONENTE: Encabezado con título y descripción
+        // -----------------------------------------------------
+        function Encabezado() {
+            return (
+                <header className="fondo-degradado text-white py-12 px-4 sm:py-16 sm:px-8 shadow-2xl">
+                    <div className="max-w-5xl mx-auto text-center animar-entrada">
+                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold mb-4 drop-shadow-lg">
+                            <span className="emoji-decoracion">🔭</span>
+                            {TEXTOS_HEADER.titulo}
+                            <span className="emoji-decoracion">⚛️</span>
+                        </h1>
+                        <p className="text-xl sm:text-2xl mb-6 font-light text-fuchsia-100">
+                            {TEXTOS_HEADER.subtitulo}
+                        </p>
+                        <p className="text-base sm:text-lg max-w-3xl mx-auto text-purple-50 leading-relaxed">
+                            {TEXTOS_HEADER.descripcion}
+                        </p>
+                    </div>
+                </header>
+            );
+        }
+
+        // -----------------------------------------------------
+        // COMPONENTE: Menú principal de juegos
+        // -----------------------------------------------------
+        function MenuJuegos({ alSeleccionar }) {
+            return (
+                <section className="py-12 px-4 sm:px-8 bg-white">
+                    <div className="max-w-6xl mx-auto">
+                        <h2 className="text-3xl sm:text-4xl font-bold text-center mb-3 text-purple-700">
+                            🎮 Elegí tu desafío
+                        </h2>
+                        <p className="text-center text-gray-600 mb-10 text-lg">
+                            Tres juegos diferentes para repasar los temas
+                        </p>
+                        {/* Grid responsive: 1 columna mobile, 3 en PC */}
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            {JUEGOS_DISPONIBLES.map((juego, index) => (
+                                <button
+                                    key={juego.id}
+                                    onClick={() => alSeleccionar(juego.id)}
+                                    className="bg-white border-2 border-purple-200 rounded-2xl p-6 shadow-lg hover:shadow-2xl hover:scale-105 hover:border-fuchsia-400 transition-all duration-300 animar-entrada text-left"
+                                    style={{ animationDelay: `${index * 0.15}s` }}
+                                >
+                                    <div className={`bg-gradient-to-br ${juego.color} w-20 h-20 rounded-2xl flex items-center justify-center text-5xl mb-4 shadow-md`}>
+                                        {juego.icono}
+                                    </div>
+                                    <h3 className="text-2xl font-bold text-purple-800 mb-2">
+                                        {juego.titulo}
+                                    </h3>
+                                    <p className="text-gray-600 leading-relaxed">
+                                        {juego.descripcion}
+                                    </p>
+                                    <div className="mt-4 text-fuchsia-600 font-semibold flex items-center">
+                                        Jugar <span className="ml-2">→</span>
+                                    </div>
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // -----------------------------------------------------
+        // COMPONENTE: Botón para volver al menú
+        // -----------------------------------------------------
+        function BotonVolver({ alClick }) {
+            return (
+                <button
+                    onClick={alClick}
+                    className="mb-6 bg-white text-purple-700 font-semibold py-2 px-5 rounded-full shadow-md hover:shadow-lg hover:scale-105 transition-all border-2 border-purple-200"
+                >
+                    ← Volver al menú
+                </button>
+            );
+        }
+
+        // -----------------------------------------------------
+        // JUEGO 1: Quiz Científico
+        // -----------------------------------------------------
+        function QuizCientifico({ alVolver }) {
+            const [preguntaActual, setPreguntaActual] = React.useState(0);
+            const [respuestaSeleccionada, setRespuestaSeleccionada] = React.useState(null);
+            const [mostrarFeedback, setMostrarFeedback] = React.useState(false);
+            const [puntaje, setPuntaje] = React.useState(0);
+            const [quizFinalizado, setQuizFinalizado] = React.useState(false);
+
+            const manejarRespuesta = (indiceOpcion) => {
+                if (mostrarFeedback) return;
+                setRespuestaSeleccionada(indiceOpcion);
+                setMostrarFeedback(true);
+                if (indiceOpcion === PREGUNTAS_QUIZ[preguntaActual].correcta) {
+                    setPuntaje(puntaje + 1);
+                }
+            };
+
+            const siguientePregunta = () => {
+                if (preguntaActual < PREGUNTAS_QUIZ.length - 1) {
+                    setPreguntaActual(preguntaActual + 1);
+                    setRespuestaSeleccionada(null);
+                    setMostrarFeedback(false);
+                } else {
+                    setQuizFinalizado(true);
+                }
+            };
+
+            const reiniciarQuiz = () => {
+                setPreguntaActual(0);
+                setRespuestaSeleccionada(null);
+                setMostrarFeedback(false);
+                setPuntaje(0);
+                setQuizFinalizado(false);
+            };
+
+            // Pantalla final con resultados
+            if (quizFinalizado) {
+                const porcentaje = Math.round((puntaje / PREGUNTAS_QUIZ.length) * 100);
+                let mensajeFinal = "";
+                let emojiFinal = "";
+
+                if (porcentaje === 100) {
+                    mensajeFinal = "¡Perfecto! Sos un genio de la física 🧠";
+                    emojiFinal = "🏆";
+                } else if (porcentaje >= 75) {
+                    mensajeFinal = "¡Muy bien! Manejás los conceptos sólidamente.";
+                    emojiFinal = "🌟";
+                } else if (porcentaje >= 50) {
+                    mensajeFinal = "¡Bien! Repasá un poco y vas a mejorar mucho.";
+                    emojiFinal = "👍";
+                } else {
+                    mensajeFinal = "¡No te desanimes! Repasá los TP y volvé a intentarlo.";
+                    emojiFinal = "💪";
+                }
+
+                return (
+                    <section className="py-12 px-4 sm:px-8 bg-gradient-to-br from-purple-100 via-fuchsia-50 to-emerald-50 min-h-screen">
+                        <div className="max-w-4xl mx-auto">
+                            <BotonVolver alClick={alVolver} />
+                            <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 animar-entrada border-4 border-fuchsia-300 text-center">
+                                <div className="text-7xl mb-4">{emojiFinal}</div>
+                                <h3 className="text-3xl sm:text-4xl font-bold text-purple-700 mb-4">
+                                    ¡Quiz Finalizado!
+                                </h3>
+                                <div className="bg-gradient-to-r from-purple-100 to-fuchsia-100 rounded-2xl p-6 mb-6">
+                                    <p className="text-2xl font-semibold text-gray-800 mb-2">
+                                        Puntaje: {puntaje} / {PREGUNTAS_QUIZ.length}
+                                    </p>
+                                    <p className="text-5xl font-extrabold bg-gradient-to-r from-purple-600 to-fuchsia-600 bg-clip-text text-transparent">
+                                        {porcentaje}%
+                                    </p>
+                                </div>
+                                <p className="text-lg text-gray-700 mb-6">{mensajeFinal}</p>
+                                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                    <button
+                                        onClick={reiniciarQuiz}
+                                        className="bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold py-3 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg"
+                                    >
+                                        🔄 Volver a Jugar
+                                    </button>
+                                    <button
+                                        onClick={alVolver}
+                                        className="bg-white text-purple-700 font-bold py-3 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg border-2 border-purple-300"
+                                    >
+                                        🎮 Otros juegos
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                );
+            }
+
+            const preguntaObj = PREGUNTAS_QUIZ[preguntaActual];
+            const esCorrecta = respuestaSeleccionada === preguntaObj.correcta;
+
+            return (
+                <section className="py-12 px-4 sm:px-8 bg-gradient-to-br from-purple-100 via-fuchsia-50 to-emerald-50 min-h-screen">
+                    <div className="max-w-4xl mx-auto">
+                        <BotonVolver alClick={alVolver} />
+                        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 animar-entrada border-4 border-purple-200">
+                            {/* Indicador de progreso */}
+                            <div className="mb-6">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="text-sm font-semibold text-purple-700">
+                                        Pregunta {preguntaActual + 1} de {PREGUNTAS_QUIZ.length}
+                                    </span>
+                                    <span className="text-sm font-semibold text-fuchsia-600">
+                                        Puntaje: {puntaje} ⭐
+                                    </span>
+                                </div>
+                                <div className="w-full bg-purple-100 rounded-full h-3">
+                                    <div
+                                        className="bg-gradient-to-r from-purple-600 to-fuchsia-600 h-3 rounded-full transition-all duration-500"
+                                        style={{ width: `${((preguntaActual + 1) / PREGUNTAS_QUIZ.length) * 100}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-6 leading-snug">
+                                {preguntaObj.pregunta}
+                            </h3>
+
+                            <div className="space-y-3">
+                                {preguntaObj.opciones.map((opcion, index) => {
+                                    let estiloBoton = "bg-purple-50 hover:bg-purple-100 border-purple-200 text-gray-800";
+
+                                    if (mostrarFeedback) {
+                                        if (index === preguntaObj.correcta) {
+                                            estiloBoton = "bg-emerald-100 border-emerald-500 text-emerald-900 font-bold";
+                                        } else if (index === respuestaSeleccionada) {
+                                            estiloBoton = "bg-rose-100 border-rose-500 text-rose-900";
+                                        } else {
+                                            estiloBoton = "bg-gray-50 border-gray-200 text-gray-500";
+                                        }
+                                    }
+
+                                    return (
+                                        <button
+                                            key={index}
+                                            onClick={() => manejarRespuesta(index)}
+                                            disabled={mostrarFeedback}
+                                            className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-300 ${estiloBoton} ${!mostrarFeedback && 'hover:scale-[1.02] cursor-pointer'}`}
+                                        >
+                                            <span className="font-semibold mr-2">
+                                                {String.fromCharCode(65 + index)}.
+                                            </span>
+                                            {opcion}
+                                        </button>
+                                    );
+                                })}
+                            </div>
+
+                            {mostrarFeedback && (
+                                <div className={`mt-6 p-5 rounded-xl border-l-4 animar-pulso ${esCorrecta ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}`}>
+                                    <p className={`font-bold text-lg mb-2 ${esCorrecta ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                        {esCorrecta ? '✅ ¡Correcto!' : '❌ ¡Casi! La respuesta correcta era la opción ' + String.fromCharCode(65 + preguntaObj.correcta)}
+                                    </p>
+                                    <p className="text-gray-700 leading-relaxed">
+                                        {preguntaObj.explicacion}
+                                    </p>
+                                    <button
+                                        onClick={siguientePregunta}
+                                        className="mt-4 bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform shadow-md"
+                                    >
+                                        {preguntaActual < PREGUNTAS_QUIZ.length - 1 ? 'Siguiente Pregunta →' : 'Ver Resultado Final 🎯'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // -----------------------------------------------------
+        // JUEGO 2: Clasificador de fenómenos (Físico vs Químico)
+        // -----------------------------------------------------
+        function ClasificadorFenomenos({ alVolver }) {
+            const [indiceActual, setIndiceActual] = React.useState(0);
+            const [respuesta, setRespuesta] = React.useState(null);
+            const [aciertos, setAciertos] = React.useState(0);
+            const [finalizado, setFinalizado] = React.useState(false);
+
+            const fenomenoActual = FENOMENOS_CLASIFICAR[indiceActual];
+
+            const responder = (tipoElegido) => {
+                if (respuesta !== null) return;
+                setRespuesta(tipoElegido);
+                if (tipoElegido === fenomenoActual.tipo) {
+                    setAciertos(aciertos + 1);
+                }
+            };
+
+            const siguiente = () => {
+                if (indiceActual < FENOMENOS_CLASIFICAR.length - 1) {
+                    setIndiceActual(indiceActual + 1);
+                    setRespuesta(null);
+                } else {
+                    setFinalizado(true);
+                }
+            };
+
+            const reiniciar = () => {
+                setIndiceActual(0);
+                setRespuesta(null);
+                setAciertos(0);
+                setFinalizado(false);
+            };
+
+            // Pantalla final
+            if (finalizado) {
+                const porcentaje = Math.round((aciertos / FENOMENOS_CLASIFICAR.length) * 100);
+                return (
+                    <section className="py-12 px-4 sm:px-8 bg-gradient-to-br from-emerald-100 via-teal-50 to-purple-50 min-h-screen">
+                        <div className="max-w-4xl mx-auto">
+                            <BotonVolver alClick={alVolver} />
+                            <div className="bg-white rounded-3xl shadow-2xl p-8 sm:p-10 animar-entrada border-4 border-emerald-300 text-center">
+                                <div className="text-7xl mb-4">⚗️</div>
+                                <h3 className="text-3xl sm:text-4xl font-bold text-emerald-700 mb-4">
+                                    ¡Clasificación Completa!
+                                </h3>
+                                <div className="bg-gradient-to-r from-emerald-100 to-teal-100 rounded-2xl p-6 mb-6">
+                                    <p className="text-2xl font-semibold text-gray-800 mb-2">
+                                        Aciertos: {aciertos} / {FENOMENOS_CLASIFICAR.length}
+                                    </p>
+                                    <p className="text-5xl font-extrabold bg-gradient-to-r from-emerald-600 to-teal-600 bg-clip-text text-transparent">
+                                        {porcentaje}%
+                                    </p>
+                                </div>
+                                <p className="text-lg text-gray-700 mb-2">
+                                    💡 <strong>Recordá:</strong> los fenómenos físicos NO alteran la estructura interna de la materia (son reversibles).
+                                </p>
+                                <p className="text-lg text-gray-700 mb-6">
+                                    Los fenómenos químicos SÍ generan cambios permanentes (son irreversibles).
+                                </p>
+                                <div className="flex flex-col sm:flex-row gap-3 justify-center">
+                                    <button
+                                        onClick={reiniciar}
+                                        className="bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold py-3 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg"
+                                    >
+                                        🔄 Volver a Jugar
+                                    </button>
+                                    <button
+                                        onClick={alVolver}
+                                        className="bg-white text-emerald-700 font-bold py-3 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg border-2 border-emerald-300"
+                                    >
+                                        🎮 Otros juegos
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                );
+            }
+
+            const esCorrecta = respuesta === fenomenoActual.tipo;
+
+            return (
+                <section className="py-12 px-4 sm:px-8 bg-gradient-to-br from-emerald-100 via-teal-50 to-purple-50 min-h-screen">
+                    <div className="max-w-4xl mx-auto">
+                        <BotonVolver alClick={alVolver} />
+                        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 animar-entrada border-4 border-emerald-200">
+                            <div className="mb-6">
+                                <div className="flex justify-between items-center mb-2">
+                                    <span className="text-sm font-semibold text-emerald-700">
+                                        Fenómeno {indiceActual + 1} de {FENOMENOS_CLASIFICAR.length}
+                                    </span>
+                                    <span className="text-sm font-semibold text-teal-600">
+                                        Aciertos: {aciertos} ⭐
+                                    </span>
+                                </div>
+                                <div className="w-full bg-emerald-100 rounded-full h-3">
+                                    <div
+                                        className="bg-gradient-to-r from-emerald-500 to-teal-500 h-3 rounded-full transition-all duration-500"
+                                        style={{ width: `${((indiceActual + 1) / FENOMENOS_CLASIFICAR.length) * 100}%` }}
+                                    ></div>
+                                </div>
+                            </div>
+
+                            <h3 className="text-xl sm:text-2xl font-bold text-center text-gray-700 mb-2">
+                                ¿Qué tipo de fenómeno es?
+                            </h3>
+
+                            {/* Tarjeta del fenómeno */}
+                            <div className="bg-gradient-to-br from-purple-50 to-fuchsia-50 rounded-2xl p-8 my-6 text-center border-2 border-purple-200">
+                                <div className="text-7xl mb-4">{fenomenoActual.emoji}</div>
+                                <p className="text-2xl font-bold text-purple-800">
+                                    {fenomenoActual.texto}
+                                </p>
+                            </div>
+
+                            {/* Botones de clasificación */}
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <button
+                                    onClick={() => responder('fisico')}
+                                    disabled={respuesta !== null}
+                                    className={`p-5 rounded-2xl border-3 font-bold text-lg transition-all duration-300 ${
+                                        respuesta === null
+                                            ? 'bg-blue-50 hover:bg-blue-100 border-blue-300 text-blue-800 hover:scale-105 cursor-pointer border-2'
+                                            : respuesta === 'fisico' && fenomenoActual.tipo === 'fisico'
+                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-900 border-2'
+                                                : respuesta === 'fisico' && fenomenoActual.tipo !== 'fisico'
+                                                    ? 'bg-rose-100 border-rose-500 text-rose-900 border-2'
+                                                    : fenomenoActual.tipo === 'fisico'
+                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-900 border-2'
+                                                        : 'bg-gray-50 border-gray-200 text-gray-400 border-2'
+                                    }`}
+                                >
+                                    🔵 Fenómeno Físico
+                                </button>
+                                <button
+                                    onClick={() => responder('quimico')}
+                                    disabled={respuesta !== null}
+                                    className={`p-5 rounded-2xl font-bold text-lg transition-all duration-300 border-2 ${
+                                        respuesta === null
+                                            ? 'bg-orange-50 hover:bg-orange-100 border-orange-300 text-orange-800 hover:scale-105 cursor-pointer'
+                                            : respuesta === 'quimico' && fenomenoActual.tipo === 'quimico'
+                                                ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+                                                : respuesta === 'quimico' && fenomenoActual.tipo !== 'quimico'
+                                                    ? 'bg-rose-100 border-rose-500 text-rose-900'
+                                                    : fenomenoActual.tipo === 'quimico'
+                                                        ? 'bg-emerald-100 border-emerald-500 text-emerald-900'
+                                                        : 'bg-gray-50 border-gray-200 text-gray-400'
+                                    }`}
+                                >
+                                    🟠 Fenómeno Químico
+                                </button>
+                            </div>
+
+                            {/* Feedback */}
+                            {respuesta !== null && (
+                                <div className={`mt-6 p-5 rounded-xl border-l-4 animar-pulso ${esCorrecta ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}`}>
+                                    <p className={`font-bold text-lg mb-2 ${esCorrecta ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                        {esCorrecta ? '✅ ¡Correcto!' : '❌ ¡Incorrecto!'}
+                                    </p>
+                                    <p className="text-gray-700 leading-relaxed">
+                                        {fenomenoActual.tipo === 'fisico'
+                                            ? `Es un fenómeno FÍSICO porque no altera la estructura interna de la materia. Es reversible.`
+                                            : `Es un fenómeno QUÍMICO porque modifica permanentemente la estructura de la materia. Es irreversible.`
+                                        }
+                                    </p>
+                                    <button
+                                        onClick={siguiente}
+                                        className="mt-4 bg-gradient-to-r from-emerald-500 to-teal-500 text-white font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform shadow-md"
+                                    >
+                                        {indiceActual < FENOMENOS_CLASIFICAR.length - 1 ? 'Siguiente →' : 'Ver Resultado 🎯'}
+                                    </button>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // -----------------------------------------------------
+        // JUEGO 3: Ordenador del Método Científico
+        // -----------------------------------------------------
+        function OrdenadorMetodo({ alVolver }) {
+            // Mezclamos los pasos al iniciar
+            const mezclarArray = (arr) => {
+                const copia = [...arr];
+                for (let i = copia.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [copia[i], copia[j]] = [copia[j], copia[i]];
+                }
+                return copia;
+            };
+
+            const [pasosDisponibles, setPasosDisponibles] = React.useState(() => mezclarArray(PASOS_METODO_CIENTIFICO));
+            const [pasosOrdenados, setPasosOrdenados] = React.useState([]);
+            const [verificado, setVerificado] = React.useState(false);
+
+            // Mover paso disponible al área ordenada
+            const seleccionarPaso = (paso) => {
+                if (verificado) return;
+                setPasosOrdenados([...pasosOrdenados, paso]);
+                setPasosDisponibles(pasosDisponibles.filter(p => p.numero !== paso.numero));
+            };
+
+            // Quitar un paso de la zona ordenada y devolverlo a disponibles
+            const quitarPaso = (paso) => {
+                if (verificado) return;
+                setPasosDisponibles([...pasosDisponibles, paso]);
+                setPasosOrdenados(pasosOrdenados.filter(p => p.numero !== paso.numero));
+            };
+
+            // Verificar si el orden es correcto
+            const verificar = () => {
+                setVerificado(true);
+            };
+
+            // Reiniciar el juego
+            const reiniciar = () => {
+                setPasosDisponibles(mezclarArray(PASOS_METODO_CIENTIFICO));
+                setPasosOrdenados([]);
+                setVerificado(false);
+            };
+
+            const todosColocados = pasosDisponibles.length === 0;
+            const ordenCorrecto = pasosOrdenados.every((paso, idx) => paso.numero === idx + 1);
+
+            return (
+                <section className="py-12 px-4 sm:px-8 bg-gradient-to-br from-fuchsia-100 via-pink-50 to-purple-100 min-h-screen">
+                    <div className="max-w-5xl mx-auto">
+                        <BotonVolver alClick={alVolver} />
+                        <div className="bg-white rounded-3xl shadow-2xl p-6 sm:p-10 animar-entrada border-4 border-fuchsia-200">
+                            <h3 className="text-2xl sm:text-3xl font-bold text-center text-fuchsia-700 mb-3">
+                                🔍 Ordená los pasos del Método Científico
+                            </h3>
+                            <p className="text-center text-gray-600 mb-6">
+                                Tocá los pasos en el orden correcto. Si te equivocás, podés tocar el paso ya colocado para devolverlo abajo.
+                            </p>
+
+                            {/* Zona de pasos ordenados */}
+                            <div className="bg-gradient-to-br from-fuchsia-50 to-pink-50 rounded-2xl p-4 sm:p-6 mb-6 border-2 border-dashed border-fuchsia-300 min-h-[200px]">
+                                <h4 className="font-bold text-fuchsia-700 mb-3 text-center">
+                                    📋 Tu orden:
+                                </h4>
+                                {pasosOrdenados.length === 0 ? (
+                                    <p className="text-center text-gray-400 italic py-8">
+                                        Hacé clic en los pasos de abajo para ordenarlos acá
+                                    </p>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {pasosOrdenados.map((paso, idx) => {
+                                            const esCorrecto = verificado && paso.numero === idx + 1;
+                                            const esIncorrecto = verificado && paso.numero !== idx + 1;
+                                            return (
+                                                <div
+                                                    key={paso.numero}
+                                                    onClick={() => quitarPaso(paso)}
+                                                    className={`flex items-center gap-3 p-3 rounded-xl cursor-pointer transition-all ${
+                                                        esCorrecto
+                                                            ? 'bg-emerald-100 border-2 border-emerald-500'
+                                                            : esIncorrecto
+                                                                ? 'bg-rose-100 border-2 border-rose-500 animar-shake'
+                                                                : 'bg-white border-2 border-fuchsia-300 hover:bg-fuchsia-50'
+                                                    }`}
+                                                >
+                                                    <span className="bg-fuchsia-600 text-white font-bold rounded-full w-8 h-8 flex items-center justify-center flex-shrink-0">
+                                                        {idx + 1}
+                                                    </span>
+                                                    <span className="text-2xl">{paso.emoji}</span>
+                                                    <span className="font-semibold text-gray-800 flex-1">
+                                                        {paso.texto}
+                                                    </span>
+                                                    {verificado && esCorrecto && <span className="text-emerald-600 text-2xl">✓</span>}
+                                                    {verificado && esIncorrecto && <span className="text-rose-600 text-2xl">✗</span>}
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                            </div>
+
+                            {/* Pasos disponibles */}
+                            {pasosDisponibles.length > 0 && (
+                                <div className="bg-purple-50 rounded-2xl p-4 sm:p-6 mb-6 border-2 border-purple-200">
+                                    <h4 className="font-bold text-purple-700 mb-3 text-center">
+                                        🎲 Pasos disponibles (mezclados):
+                                    </h4>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        {pasosDisponibles.map(paso => (
+                                            <button
+                                                key={paso.numero}
+                                                onClick={() => seleccionarPaso(paso)}
+                                                className="flex items-center gap-3 p-3 bg-white rounded-xl border-2 border-purple-300 hover:bg-purple-100 hover:scale-105 transition-all cursor-pointer text-left"
+                                            >
+                                                <span className="text-2xl">{paso.emoji}</span>
+                                                <span className="font-semibold text-gray-800">
+                                                    {paso.texto}
+                                                </span>
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+
+                            {/* Botón de verificar / resultado */}
+                            {todosColocados && !verificado && (
+                                <div className="text-center">
+                                    <button
+                                        onClick={verificar}
+                                        className="bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-bold py-3 px-8 rounded-full text-lg hover:scale-105 transition-transform shadow-lg"
+                                    >
+                                        ✅ Verificar mi respuesta
+                                    </button>
+                                </div>
+                            )}
+
+                            {/* Mensaje de resultado tras verificar */}
+                            {verificado && (
+                                <div className={`p-5 rounded-xl border-l-4 animar-pulso ${ordenCorrecto ? 'bg-emerald-50 border-emerald-500' : 'bg-rose-50 border-rose-500'}`}>
+                                    <p className={`font-bold text-xl mb-2 ${ordenCorrecto ? 'text-emerald-700' : 'text-rose-700'}`}>
+                                        {ordenCorrecto ? '🎉 ¡Perfecto! Ordenaste correctamente todos los pasos.' : '❌ Hay algunos pasos fuera de lugar. ¡Intentalo de nuevo!'}
+                                    </p>
+                                    <p className="text-gray-700 leading-relaxed mb-4">
+                                        El orden correcto es: <strong>Observación → Planteo del problema → Recopilación de información → Hipótesis → Experimentación → Análisis y conclusión</strong>
+                                    </p>
+                                    <div className="flex flex-col sm:flex-row gap-3">
+                                        <button
+                                            onClick={reiniciar}
+                                            className="bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform shadow-md"
+                                        >
+                                            🔄 Jugar de nuevo
+                                        </button>
+                                        <button
+                                            onClick={alVolver}
+                                            className="bg-white text-fuchsia-700 font-bold py-2 px-6 rounded-full hover:scale-105 transition-transform shadow-md border-2 border-fuchsia-300"
+                                        >
+                                            🎮 Otros juegos
+                                        </button>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // -----------------------------------------------------
+        // COMPONENTE: Pie de página
+        // -----------------------------------------------------
+        function PieDePagina() {
+            return (
+                <footer className="bg-purple-900 text-white py-8 px-4 text-center">
+                    <p className="text-base">
+                        🚀 Plataforma educativa basada en los TP N°1 y N°2
+                    </p>
+                    <p className="text-sm mt-2 text-purple-300">
+                        Materia: Física | Curso: 2° año | Tema: Introducción a la Física y Método Científico
+                    </p>
+                </footer>
+            );
+        }
+
+        // -----------------------------------------------------
+        // COMPONENTE PRINCIPAL: maneja qué juego se muestra
+        // -----------------------------------------------------
+        function App() {
+            // Estado que indica qué pantalla mostrar: 'menu', 'quiz', 'clasificador' o 'metodo'
+            const [pantalla, setPantalla] = React.useState('menu');
+
+            const volverAlMenu = () => setPantalla('menu');
+
+            return (
+                <div className="min-h-screen">
+                    {pantalla === 'menu' && (
+                        <>
+                            <Encabezado />
+                            <MenuJuegos alSeleccionar={setPantalla} />
+                            <PieDePagina />
+                        </>
+                    )}
+                    {pantalla === 'quiz' && <QuizCientifico alVolver={volverAlMenu} />}
+                    {pantalla === 'clasificador' && <ClasificadorFenomenos alVolver={volverAlMenu} />}
+                    {pantalla === 'metodo' && <OrdenadorMetodo alVolver={volverAlMenu} />}
+                </div>
+            );
+        }
+
+        // ==========================================================
+        // 🚀 RENDERIZAR LA APP
+        // ==========================================================
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+
+    </script>
+</body>
+</html>
